@@ -2,8 +2,8 @@
 // Draws the Reclaim app icon for macOS (Resources/AppIcon.icns) and iOS (iOS/Assets.xcassets).
 // Usage: swift scripts/make_icon.swift [preview-output-dir]
 //
-// The mark: two copies of the same photo. One is kept, out in front; its tinted
-// duplicate goes in the trash can, tipping the lid open.
+// The mark: two copies of the same line-drawn portrait. One is kept, out in front, in ink; its tinted
+// duplicate goes in the red trash can, tipping the lid open. Red is only for what's removed.
 import AppKit
 import SwiftUI
 
@@ -13,7 +13,9 @@ func rgb(_ hex: UInt32, _ alpha: CGFloat = 1) -> CGColor {
     CGColor(srgbRed: CGFloat(hex >> 16 & 255) / 255, green: CGFloat(hex >> 8 & 255) / 255,
             blue: CGFloat(hex & 255) / 255, alpha: alpha)
 }
-let tileTop = rgb(0xE2503F), tileBottom = rgb(0xC9301F), paper = rgb(0xFBF5EE), tint = rgb(0xF4B3A6)
+let tileTop = rgb(0xFBD9D2), tileBottom = rgb(0xF3B5AA)
+let ink = rgb(0x3B2B27), accent = rgb(0xCF3527), tint = rgb(0xDF7466)
+let paper = rgb(0xFFFAF4), tintedPaper = rgb(0xFCE6E0)
 
 // MARK: Deterministic randomness
 
@@ -33,13 +35,36 @@ struct SeededRandom {
 
 func P(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
 
-/// One hand-cut print, centred on the origin. The hills run into the bottom border.
-let printOuter = [P(-176, -214), P(-160, -228), P(0, -222), P(162, -230), P(178, -212), P(172, 0),
-                  P(180, 212), P(162, 230), P(0, 224), P(-164, 228), P(-180, 210), P(-173, 0)]
-let printSky = [P(-138, -186), P(0, -182), P(140, -188), P(136, 0), P(137, 76), P(72, -13), P(54, -14),
-                P(16, 30), P(-42, -54), P(-62, -52), P(-137, 60), P(-136, 0)]
-let printSun = [P(89, -102), P(73, -80), P(46, -79), P(24, -97), P(23, -124), P(41, -145),
-                P(68, -146), P(88, -128)]
+/// One hand-drawn portrait print, centred on the origin.
+let printOuter = [P(-170, -214), P(-60, -221), P(60, -217), P(172, -222), P(168, -80), P(174, 80),
+                  P(170, 216), P(50, 221), P(-60, 216), P(-174, 220), P(-169, 80), P(-175, -80)]
+/// The pen overshoots where the frame closes, as it would by hand.
+let printFrame = printOuter + [P(-169, -210), P(-128, -214)]
+let head = curve([P(14, -152), P(-46, -142), P(-88, -84), P(-78, -10), P(-22, 32), P(44, 20),
+                  P(86, -40), P(76, -112), P(24, -154), P(-20, -156)])
+let fringe = curve([P(-84, -70), P(-38, -78), P(6, -104), P(28, -146)])
+let fringeBack = curve([P(28, -146), P(44, -108), P(80, -88)])
+let shoulders = curve([P(-130, 214), P(-124, 146), P(-88, 98), P(-24, 76), P(38, 76), P(98, 102), P(128, 150), P(132, 214)])
+let smile = curve([P(-28, -20), P(-6, -4), P(20, -5), P(38, -24)])
+let eyes = [P(-28, -50), P(36, -54)]
+
+/// A smooth line through hand-placed points (Catmull-Rom).
+func curve(_ pts: [CGPoint]) -> [CGPoint] {
+    var out: [CGPoint] = []
+    for i in 0..<(pts.count - 1) {
+        let p0 = pts[max(i - 1, 0)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[min(i + 2, pts.count - 1)]
+        for step in 0..<8 {
+            let t = CGFloat(step) / 8
+            func blend(_ a: CGFloat, _ b: CGFloat, _ c: CGFloat, _ d: CGFloat) -> CGFloat {
+                let linear = (c - a) * t, square = (2 * a - 5 * b + 4 * c - d) * t * t
+                let cube = (3 * b - a - 3 * c + d) * t * t * t
+                return 0.5 * (2 * b + linear + square + cube)
+            }
+            out.append(P(blend(p0.x, p1.x, p2.x, p3.x), blend(p0.y, p1.y, p2.y, p3.y)))
+        }
+    }
+    return out + [pts.last!]
+}
 
 struct Placement { var x, y, degrees, scale: CGFloat }
 
@@ -50,7 +75,9 @@ struct Mark {
     var bin: [CGPoint]
     var ribs: [[CGPoint]]
     var ribWidth: CGFloat
-    var gap: CGFloat          // red breathing room between layers
+    var line: CGFloat         // pen width of the portraits
+    var hasFace: Bool
+    var gap: CGFloat          // breathing room between layers
 }
 
 /// Lid bar and its handle loop, centred on the bar.
@@ -67,26 +94,27 @@ func inCan(_ at: Placement) -> Placement {
     return Placement(x: p.x, y: p.y, degrees: at.degrees, scale: at.scale * canScale)
 }
 
-func makeMark(ribs: [[CGPoint]], ribWidth: CGFloat, gap: CGFloat) -> Mark {
+func makeMark(ribs: [[CGPoint]], ribWidth: CGFloat, line: CGFloat, hasFace: Bool, gap: CGFloat) -> Mark {
     Mark(
         binned: inCan(Placement(x: 528, y: 480, degrees: 7, scale: 0.88)),
         kept: Placement(x: 322, y: 606, degrees: -7, scale: 0.88),
         lid: inCan(Placement(x: 512, y: 218, degrees: 9, scale: 0.96)),
         bin: [P(296, 540), P(512, 535), P(730, 541), P(714, 700), P(690, 846), P(668, 868),
               P(512, 863), P(382, 869), P(360, 847), P(328, 700)].map(inCan),
-        ribs: ribs.map { $0.map(inCan) }, ribWidth: ribWidth, gap: gap)
+        ribs: ribs.map { $0.map(inCan) }, ribWidth: ribWidth, line: line, hasFace: hasFace, gap: gap)
 }
 
 let threeRibs = [[P(426, 606), P(446, 800)], [P(523, 602), P(521, 798)], [P(620, 606), P(600, 800)]]
-let fullMark = makeMark(ribs: threeRibs, ribWidth: 28, gap: 22)
-let mediumMark = makeMark(ribs: threeRibs, ribWidth: 34, gap: 26)
+let fullMark = makeMark(ribs: threeRibs, ribWidth: 28, line: 19, hasFace: true, gap: 22)
+let mediumMark = makeMark(ribs: threeRibs, ribWidth: 34, line: 31, hasFace: false, gap: 26)
 /// 32 px: two ribs instead of three, and a wider gap, so nothing blurs together.
-let compactMark = makeMark(ribs: [[P(486, 620), P(488, 790)], [P(606, 620), P(600, 790)]], ribWidth: 42, gap: 32)
+let compactMark = makeMark(ribs: [[P(486, 620), P(488, 790)], [P(606, 620), P(600, 790)]], ribWidth: 42, line: 42, hasFace: false, gap: 32)
 
-func place(_ pts: [CGPoint], _ at: Placement) -> CGPath {
+func points(_ pts: [CGPoint], _ at: Placement) -> [CGPoint] {
     let a = at.degrees * .pi / 180, c = cos(a) * at.scale, s = sin(a) * at.scale
-    return polygon(pts.map { P(at.x + $0.x * c - $0.y * s, at.y + $0.x * s + $0.y * c) })
+    return pts.map { P(at.x + $0.x * c - $0.y * s, at.y + $0.x * s + $0.y * c) }
 }
+func place(_ pts: [CGPoint], _ at: Placement) -> CGPath { polygon(points(pts, at)) }
 
 func polygon(_ pts: [CGPoint]) -> CGPath {
     let p = CGMutablePath()
@@ -179,18 +207,18 @@ func render(pixels: Int, fullBleed: Bool = false) -> CGImage {
         for i in 0..<2600 {
             let r = 0.7 + rng.next() * 1.3
             let c = P(100 + rng.next() * 824, 100 + rng.next() * 824)
-            ctx.setFillColor(i % 3 == 0 ? rgb(0x7A1408, 0.20) : rgb(0xFFE3D2, 0.10 + rng.next() * 0.2))
+            ctx.setFillColor(i % 3 == 0 ? rgb(0x8A5A44, 0.20) : rgb(0xFFF1E6, 0.10 + rng.next() * 0.2))
             ctx.fillEllipse(in: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2))
         }
     }
 
-    // 16 px: placed pixel by pixel ("#" paper, "+" tint), since scaled-down shapes only blur.
+    // 16 px: placed pixel by pixel ("k" ink, "w" paper, "#" can, "+" tint), since scaled-down shapes only blur.
     if pixels <= 24 {
-        let rows = ["       ###", "      #####", "", "       +++", "##### + +", "#   #",
-                    "#  ## #####", "# ### # # #", "##### # # #", "##### #####"]
+        let rows = ["       ###", "      #####", "", "       +++", "kkkkk + +", "kwwwk",
+                    "kwkwk #####", "kwwwk # # #", "kkkkk # # #", "kkkkk #####"]
         for (y, row) in rows.enumerated() {
             for (x, cell) in row.enumerated() where cell != " " {
-                ctx.setFillColor(cell == "#" ? paper : tint)
+                ctx.setFillColor(cell == "k" ? ink : cell == "w" ? paper : cell == "#" ? accent : tint)
                 ctx.fill(CGRect(x: (x + 2) * 64, y: (y + 3) * 64, width: 64, height: 64))
             }
         }
@@ -210,23 +238,34 @@ func render(pixels: Int, fullBleed: Bool = false) -> CGImage {
     func fill(_ path: CGPath, _ color: CGColor) {
         ctx.setFillColor(color); ctx.addPath(path); ctx.fillPath()
     }
-    func drawPrint(_ placement: Placement, _ color: CGColor) {
+    func drawPrint(_ placement: Placement, line color: CGColor, on background: CGColor) {
         let outer = place(printOuter, placement)
         clearAround(outer)
-        ctx.setFillColor(color)
-        ctx.addPath(outer)
-        ctx.addPath(place(printSky, placement))
-        ctx.addPath(place(printSun, placement))
-        ctx.fillPath(using: .evenOdd)
+        fill(outer, background)
+        func stroke(_ pts: [CGPoint], _ width: CGFloat, _ seed: UInt64) {
+            fill(marker(points(pts, placement), width: width, wobble: 0.16, seed: seed), color)
+        }
+        stroke(shoulders, mark.line, 11)
+        stroke(head, mark.line, 12)
+        if mark.hasFace {
+            stroke(fringe, mark.line * 0.85, 13)
+            stroke(fringeBack, mark.line * 0.85, 16)
+            stroke(smile, mark.line * 0.75, 14)
+            for eye in points(eyes, placement) {
+                let r = mark.line * 0.5
+                fill(CGPath(ellipseIn: CGRect(x: eye.x - r, y: eye.y - r, width: r * 2, height: r * 2), transform: nil), color)
+            }
+        }
+        stroke(printFrame, mark.line * 1.2, 15)
     }
-    drawPrint(mark.binned, tint)
+    drawPrint(mark.binned, line: tint, on: tintedPaper)
     // Everything below the can's mouth is inside it, so hide the print there.
     let bin = polygon(mark.bin)
     clearAround(bin, below: inCan(P(0, 560)).y)
-    fill(bin, paper)
+    fill(bin, accent)
     let lid = place(lidBar, mark.lid).union(place(lidHandle, mark.lid))
     clearAround(lid)
-    fill(lid, paper)
+    fill(lid, accent)
     for (i, rib) in mark.ribs.enumerated() {
         ctx.saveGState()
         ctx.addPath(marker(rib, width: mark.ribWidth, wobble: 0.14, seed: UInt64(31 + i)))
@@ -234,7 +273,7 @@ func render(pixels: Int, fullBleed: Bool = false) -> CGImage {
         fillTile()
         ctx.restoreGState()
     }
-    drawPrint(mark.kept, paper)
+    drawPrint(mark.kept, line: ink, on: paper)
     drawGrain()
     ctx.restoreGState()
     return ctx.makeImage()!
