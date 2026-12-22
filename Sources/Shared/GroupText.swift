@@ -3,6 +3,22 @@ import Foundation
 func photoCount(_ n: Int) -> String { "\(n.formatted()) photo\(n == 1 ? "" : "s")" }
 func groupCount(_ n: Int) -> String { "\(n.formatted()) group\(n == 1 ? "" : "s")" }
 
+/// What the groups waiting for review could free up.
+struct PotentialSavings: Equatable {
+    var photoCount = 0
+    var byteCount: Int64 = 0
+    /// False while the scan is running or sizes are still being read.
+    var isComplete = false
+
+    /// "23 likely extras, about 87 MB"
+    var text: String {
+        let count = "\(photoCount.formatted()) likely extra\(photoCount == 1 ? "" : "s")"
+        guard byteCount > 0 else { return count }
+        let size = byteCount.formatted(.byteCount(style: .file))
+        return isComplete ? "\(count), about \(size)" : "\(count), \(size) so far"
+    }
+}
+
 struct DaySection: Identifiable {
     let day: Date
     var groups: [SimilarGroup]

@@ -20,6 +20,10 @@ final class AppModel: ObservableObject {
         didSet { markStore.save(marked) }
     }
     @Published private(set) var isRemoving = false
+    @Published private(set) var savings = PotentialSavings()
+    /// Sizes read so far, by photo id. Zero means the size couldn't be read.
+    private var knownSizes: [String: Int64] = [:]
+    private var isMeasuring = false
     @Published private(set) var removalError: String?
     /// Keep choices of groups whose mark was undone, so reopening one doesn't start over.
     private var keepChoices: [SimilarGroup.ID: Set<String>] = [:]
@@ -58,6 +62,12 @@ final class AppModel: ObservableObject {
                 self.selectedGroupID = self.sortedGroups.first?.id
             }
             .store(in: &cancellables)
+        // A scan can add many groups a second, so the total is refreshed at a calmer pace.
+        scanner.$groups
+            .receive(on: DispatchQueue.main)
+            .throttle(for: .milliseconds(500), scheduler: DispatchQueue.main, latest: true)
+            .sink { [weak self] _ in self?.updateSavings() }
+            .store(in: &cancellables)
         #if DEBUG
         if ["marked", "allmarked"].contains(SampleLibrary.state) {
             for group in SampleLibrary.state == "marked" ? Array(scanner.groups.prefix(2)) : scanner.groups {
@@ -89,6 +99,7 @@ final class AppModel: ObservableObject {
         selectedGroupID = nil
         removedCount = 0
         keepChoices = [:]
+        knownSizes = [:]
         removalError = nil
         Task {
             await scanner.scan(
@@ -96,6 +107,7 @@ final class AppModel: ObservableObject {
                 locationRadius: locationRadius,
                 similarityThreshold: Float(similarityThreshold)
             )
+            updateSavings()
         }
     }
 
@@ -144,6 +156,34 @@ final class AppModel: ObservableObject {
         guard let index = groups.firstIndex(where: { $0.id == selectedGroupID }),
               groups.indices.contains(index + delta) else { return }
         selectedGroupID = groups[index + delta].id
+    }
+
+    // MARK: Potential savings
+
+    /// Totals what would go if every group waiting for review kept only its suggested photo.
+    private func updateSavings() {
+        var total = PotentialSavings()
+        var unmeasured: [PHAsset] = []
+        for group in scanner.groups {
+            let keep = initialKeep(for: group)
+            for photo in group.photos where !keep.contains(photo.id) {
+                total.photoCount += 1
+                if let size = knownSizes[photo.id] { total.byteCount += size } else { unmeasured.append(photo.asset) }
+            }
+        }
+        total.isComplete = unmeasured.isEmpty && !scanner.isScanning
+        if total != savings { savings = total }
+        guard !isMeasuring, !unmeasured.isEmpty else { return }
+
+        // In batches, so the total grows as it goes instead of appearing at the end.
+        isMeasuring = true
+        let batch = Array(unmeasured.prefix(200))
+        Task {
+            let sizes = await Task.detached(priority: .utility) { PhotoFileSize.byteCounts(for: batch) }.value
+            for asset in batch { knownSizes[asset.localIdentifier] = sizes[asset.localIdentifier] ?? 0 }
+            isMeasuring = false
+            updateSavings()
+        }
     }
 
     // MARK: Reviewing

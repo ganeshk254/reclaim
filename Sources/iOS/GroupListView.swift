@@ -10,6 +10,7 @@ struct GroupListView: View {
         NavigationStack {
             List {
                 if scanner.groups.isEmpty && !scanner.isScanning { reviewedNote }
+                if model.savings.photoCount > 0 && !scanner.groups.isEmpty { savingsNote }
                 groupSections
                 if !model.marked.isEmpty { markedSection }
                 if !scanner.ignoredGroups.isEmpty { ignoredSection }
@@ -110,6 +111,16 @@ struct GroupListView: View {
                 .buttonStyle(.borderless)
         }
         .listRowBackground(Theme.surface)
+    }
+
+    private var savingsNote: some View {
+        Section {
+            Text(model.savings.text)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+        }
     }
 
     private var reviewedNote: some View {

@@ -46,8 +46,17 @@ struct GroupSidebar: View {
 
     private var header: some View {
         HStack {
-            Text("\(groupCount(scanner.groups.count)) to review")
-                .font(.headline)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(groupCount(scanner.groups.count)) to review")
+                    .font(.headline)
+                if model.savings.photoCount > 0 && !scanner.groups.isEmpty {
+                    Text(model.savings.text)
+                        .font(.callout)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .help("If you keep one photo from each group. Sizes are of the full originals.")
+                }
+            }
             Spacer()
             Menu {
                 Picker("Sort by", selection: $model.sortOrder) {
