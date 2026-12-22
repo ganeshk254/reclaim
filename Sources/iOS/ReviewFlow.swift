@@ -163,7 +163,13 @@ private struct PhotoPage: View {
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         let ratio = CGFloat(max(photo.asset.pixelWidth, 1)) / CGFloat(max(photo.asset.pixelHeight, 1))
         Button(action: toggle) {
-            AssetThumbnail(asset: photo.asset, targetSize: UIScreen.main.bounds.size, contentMode: .fit)
+            AssetThumbnail(
+                asset: photo.asset,
+                targetSize: UIScreen.main.bounds.size,
+                contentMode: .fit,
+                source: .preview,
+                allowsDownload: zoom.scale > 1
+            )
                 .aspectRatio(ratio, contentMode: .fit)
                 .saturation(isKept ? 1 : 0.15)
                 .opacity(isKept ? 1 : 0.5)
