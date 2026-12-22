@@ -1,0 +1,344 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0000000000000000A1000005 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0000000000000000A1000004 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0000000000000000A100001B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0000000000000000A100001A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0000000000000000A1000019;
+			remoteInfo = Reclaim;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0000000000000000A1000004 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		0000000000000000A1000006 /* Reclaim.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Reclaim.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0000000000000000A1000007 /* ReclaimUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = ReclaimUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		0000000000000000A1000001 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = Shared;
+			path = ../Sources/Shared;
+			sourceTree = "<group>";
+		};
+		0000000000000000A1000002 /* iOS */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = iOS;
+			path = ../Sources/iOS;
+			sourceTree = "<group>";
+		};
+		0000000000000000A1000003 /* UITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = UITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0000000000000000A100000B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0000000000000000A100000E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0000000000000000A1000008 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0000000000000000A1000006 /* Reclaim.app */,
+				0000000000000000A1000007 /* ReclaimUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		0000000000000000A1000009 = {
+			isa = PBXGroup;
+			children = (
+				0000000000000000A1000001 /* Shared */,
+				0000000000000000A1000002 /* iOS */,
+				0000000000000000A1000003 /* UITests */,
+				0000000000000000A1000004 /* Assets.xcassets */,
+				0000000000000000A1000008 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0000000000000000A1000019 /* Reclaim */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0000000000000000A1000015 /* Build configuration list for PBXNativeTarget "Reclaim" */;
+			buildPhases = (
+				0000000000000000A100000A /* Sources */,
+				0000000000000000A100000B /* Frameworks */,
+				0000000000000000A100000C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				0000000000000000A1000001 /* Shared */,
+				0000000000000000A1000002 /* iOS */,
+			);
+			name = Reclaim;
+			productName = Reclaim;
+			productReference = 0000000000000000A1000006 /* Reclaim.app */;
+			productType = "com.apple.product-type.application";
+		};
+		0000000000000000A100001D /* ReclaimUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0000000000000000A1000018 /* Build configuration list for PBXNativeTarget "ReclaimUITests" */;
+			buildPhases = (
+				0000000000000000A100000D /* Sources */,
+				0000000000000000A100000E /* Frameworks */,
+				0000000000000000A100000F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0000000000000000A100001C /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				0000000000000000A1000003 /* UITests */,
+			);
+			name = ReclaimUITests;
+			productName = ReclaimUITests;
+			productReference = 0000000000000000A1000007 /* ReclaimUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		0000000000000000A100001A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					0000000000000000A100001D = {
+						TestTargetID = 0000000000000000A1000019;
+					};
+				};
+			};
+			buildConfigurationList = 0000000000000000A1000012 /* Build configuration list for PBXProject "Reclaim" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 0000000000000000A1000009;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 0000000000000000A1000008 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				0000000000000000A1000019 /* Reclaim */,
+				0000000000000000A100001D /* ReclaimUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0000000000000000A100000C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0000000000000000A1000005 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0000000000000000A100000F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0000000000000000A100000A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0000000000000000A100000D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0000000000000000A100001C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0000000000000000A1000019 /* Reclaim */;
+			targetProxy = 0000000000000000A100001B /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0000000000000000A1000010 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		0000000000000000A1000011 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		0000000000000000A1000013 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3H42J77VJ9;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Reclaim;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.photography";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Reclaim compares your photos on this iPhone to find near-duplicates, and removes only the ones you choose.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ganesh.reclaim;
+				PRODUCT_NAME = Reclaim;
+			};
+			name = Debug;
+		};
+		0000000000000000A1000014 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3H42J77VJ9;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Reclaim;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.photography";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Reclaim compares your photos on this iPhone to find near-duplicates, and removes only the ones you choose.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ganesh.reclaim;
+				PRODUCT_NAME = Reclaim;
+			};
+			name = Release;
+		};
+		0000000000000000A1000016 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ganesh.reclaim.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = Reclaim;
+			};
+			name = Debug;
+		};
+		0000000000000000A1000017 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ganesh.reclaim.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = Reclaim;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0000000000000000A1000012 /* Build configuration list for PBXProject "Reclaim" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000A1000010 /* Debug */,
+				0000000000000000A1000011 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0000000000000000A1000015 /* Build configuration list for PBXNativeTarget "Reclaim" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000A1000013 /* Debug */,
+				0000000000000000A1000014 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0000000000000000A1000018 /* Build configuration list for PBXNativeTarget "ReclaimUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000A1000016 /* Debug */,
+				0000000000000000A1000017 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 0000000000000000A100001A /* Project object */;
+}
