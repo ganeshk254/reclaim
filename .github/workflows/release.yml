@@ -1,0 +1,21 @@
+name: Release (Mac)
+
+# Push a tag like v1.0.0 to build an ad-hoc signed Reclaim.dmg and attach it to a GitHub release.
+# For a notarized build, run scripts/release_mac.sh locally with your Developer ID.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  dmg:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/release_mac.sh --adhoc
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Reclaim.dmg
+          generate_release_notes: true

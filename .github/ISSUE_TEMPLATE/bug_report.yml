@@ -1,0 +1,30 @@
+name: Bug report
+description: Something isn't working
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect instead? Screenshots help, but please crop out private photos.
+    validations: { required: true }
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [iPhone, Mac]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: App version and OS version
+      placeholder: "Reclaim 1.0, iOS 26.2"
+  - type: input
+    id: library
+    attributes:
+      label: Approximate library size
+      placeholder: "20,000 photos, iCloud Photos on"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
