@@ -9,6 +9,11 @@ let package = Package(
             name: "Reclaim",
             path: "Sources",
             exclude: ["iOS"]
-        )
+        ),
+        .testTarget(
+            name: "ReclaimTests",
+            dependencies: ["Reclaim"],
+            path: "Tests/ReclaimTests"
+        ),
     ]
 )
