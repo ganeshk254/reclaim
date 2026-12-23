@@ -24,6 +24,7 @@
 		0000000000000000A1000004 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		0000000000000000A1000006 /* Reclaim.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Reclaim.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0000000000000000A1000007 /* ReclaimUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = ReclaimUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		0000000000000000A1000030 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -64,6 +65,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		0000000000000000A1000031 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				0000000000000000A1000030 /* Base.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
 		0000000000000000A1000008 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -80,6 +89,7 @@
 				0000000000000000A1000002 /* iOS */,
 				0000000000000000A1000003 /* UITests */,
 				0000000000000000A1000004 /* Assets.xcassets */,
+				0000000000000000A1000031 /* Config */,
 				0000000000000000A1000008 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -208,6 +218,7 @@
 /* Begin XCBuildConfiguration section */
 		0000000000000000A1000010 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0000000000000000A1000030 /* Base.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
@@ -226,6 +237,7 @@
 		};
 		0000000000000000A1000011 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0000000000000000A1000030 /* Base.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
@@ -246,7 +258,6 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 3H42J77VJ9;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Reclaim;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.photography";
@@ -259,7 +270,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.ganesh.reclaim;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
 				PRODUCT_NAME = Reclaim;
 			};
 			name = Debug;
@@ -270,7 +281,6 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 3H42J77VJ9;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Reclaim;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.photography";
@@ -283,7 +293,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.ganesh.reclaim;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
 				PRODUCT_NAME = Reclaim;
 			};
 			name = Release;
@@ -292,7 +302,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.ganesh.reclaim.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_TARGET_NAME = Reclaim;
 			};
@@ -302,7 +312,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.ganesh.reclaim.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).uitests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_TARGET_NAME = Reclaim;
 			};

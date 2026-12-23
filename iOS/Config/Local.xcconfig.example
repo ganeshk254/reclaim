@@ -1,0 +1,3 @@
+// cp Local.xcconfig.example Local.xcconfig, then fill these in. Local.xcconfig is gitignored.
+DEVELOPMENT_TEAM = YOURTEAMID
+APP_BUNDLE_ID = com.yourname.reclaim

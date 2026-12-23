@@ -5,3 +5,9 @@ build/
 DerivedData/
 xcuserdata/
 *.xcuserstate
+
+iOS/Config/Local.xcconfig
+.env
+*.p12
+*.mobileprovision
+dist/

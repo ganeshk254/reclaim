@@ -1,0 +1,10 @@
+// Shared build settings. Don't put your own team or bundle ID here:
+// copy Local.xcconfig.example to Local.xcconfig (gitignored) and edit that.
+
+// Your Apple Developer team ID (a free personal team works for running on your own device).
+DEVELOPMENT_TEAM =
+
+// Must be unique to you, e.g. com.yourname.reclaim.
+APP_BUNDLE_ID = com.example.reclaim
+
+#include? "Local.xcconfig"
