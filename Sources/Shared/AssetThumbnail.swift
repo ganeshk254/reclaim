@@ -65,6 +65,7 @@ struct AssetThumbnail: View {
         let request = ImageRequest()
         await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
+                guard request.begin(continuation) else { return }
                 let id = PHImageManager.default().requestImage(
                     for: asset,
                     targetSize: pixelSize,
@@ -81,9 +82,9 @@ struct AssetThumbnail: View {
                             self.unavailableInCloud = true
                         }
                     }
-                    if !degraded { request.finish(continuation) }
+                    if !degraded { request.finish() }
                 }
-                request.track(id, continuation: continuation)
+                request.track(id)
             }
         } onCancel: {
             request.cancel()
@@ -92,41 +93,47 @@ struct AssetThumbnail: View {
 }
 
 /// Connects a Photos request to its Swift task, so leaving the screen cancels the download.
-private final class ImageRequest {
+/// Photos can answer before `requestImage` returns, and cancelling can happen at any moment,
+/// so whoever takes the continuation out first is the only one to resume it.
+private final class ImageRequest: @unchecked Sendable {
     private let lock = NSLock()
     private var requestID = PHInvalidImageRequestID
     private var continuation: CheckedContinuation<Void, Never>?
-    private var finished = false
-    private var cancelled = false
+    private var isCancelled = false
 
-    /// Records the request and resumes the waiting task if it was cancelled before Photos returned.
-    func track(_ id: PHImageRequestID, continuation: CheckedContinuation<Void, Never>) {
-        lock.lock()
-        requestID = id
-        self.continuation = continuation
-        let alreadyCancelled = cancelled
-        lock.unlock()
-        if alreadyCancelled { cancel() }
+    /// Call before asking Photos. Returns false, with the task already resumed, if it was cancelled first.
+    func begin(_ continuation: CheckedContinuation<Void, Never>) -> Bool {
+        let proceed = lock.withLock {
+            if !isCancelled { self.continuation = continuation }
+            return !isCancelled
+        }
+        if !proceed { continuation.resume() }
+        return proceed
     }
 
-    func finish(_ continuation: CheckedContinuation<Void, Never>) {
-        lock.lock()
-        guard !finished else { lock.unlock(); return }
-        finished = true
-        self.continuation = nil
-        lock.unlock()
-        continuation.resume()
+    func track(_ id: PHImageRequestID) {
+        let cancelNow = lock.withLock {
+            requestID = id
+            return isCancelled
+        }
+        if cancelNow { PHImageManager.default().cancelImageRequest(id) }
     }
+
+    func finish() { takeContinuation()?.resume() }
 
     func cancel() {
-        lock.lock()
-        cancelled = true
-        let id = requestID
-        let pending = continuation
-        continuation = nil
-        finished = true
-        lock.unlock()
+        let id = lock.withLock {
+            isCancelled = true
+            return requestID
+        }
         if id != PHInvalidImageRequestID { PHImageManager.default().cancelImageRequest(id) }
-        pending?.resume()
+        takeContinuation()?.resume()
+    }
+
+    private func takeContinuation() -> CheckedContinuation<Void, Never>? {
+        lock.withLock {
+            defer { continuation = nil }
+            return continuation
+        }
     }
 }
