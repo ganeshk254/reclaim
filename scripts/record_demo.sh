@@ -71,5 +71,5 @@ for f in "${KEEP[@]}"; do
     -annotate +0+40 "$(caption $n)" "$CAP/$(printf c%04d $n).png"
   n=$((n+1))
 done
-magick -delay 4 -loop 0 "$CAP"/c*.png -resize 360x -layers Optimize -colors 128 "$ROOT/docs/images/demo.gif"
+magick -delay 5 -loop 0 "$CAP"/c*.png -resize 360x -layers Optimize -colors 128 "$ROOT/docs/images/demo.gif"
 ls -la "$ROOT/docs/images/demo.gif"
