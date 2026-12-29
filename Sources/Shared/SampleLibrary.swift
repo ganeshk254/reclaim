@@ -16,11 +16,16 @@ enum SampleLibrary {
         let today = calendar.startOfDay(for: Date())
         // A big, believable library: a few years of burst-happy shooting, so the totals read like real life.
         let reasons = ["Burst", "Similar sequence", "Similar sequence"]
-        let specs: [(daysAgo: Int, hour: Double, count: Int, reason: String)] = (0..<sampleGroupCount).map { index in
-            (daysAgo: index == 0 ? 0 : 1 + index * 3 % 700 / 2,
-             hour: index == 0 ? 18.4 : 7.5 + Double(index * 37 % 130) / 10,
-             count: index == 0 ? 4 : 2 + index * 7 % 5,
-             reason: index == 0 ? "Burst" : reasons[index % 3])
+        var specs: [(daysAgo: Int, hour: Double, count: Int, reason: String)] = []
+        for index in 0..<sampleGroupCount {
+            if index == 0 {
+                specs.append((daysAgo: 0, hour: 18.4, count: 4, reason: "Burst"))
+                continue
+            }
+            let daysAgo: Int = 1 + (index * 3 % 700) / 2
+            let hour: Double = 7.5 + Double(index * 37 % 130) / 10
+            let count: Int = 2 + index * 7 % 5
+            specs.append((daysAgo: daysAgo, hour: hour, count: count, reason: reasons[index % 3]))
         }
         return specs.enumerated().map { index, spec in
             let start = calendar.date(byAdding: .day, value: -spec.daysAgo, to: today)!
