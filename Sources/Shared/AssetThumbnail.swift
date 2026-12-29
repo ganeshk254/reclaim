@@ -87,15 +87,16 @@ struct AssetThumbnail: View {
                     options: options
                 ) { img, info in
                     let degraded = info?[PHImageResultIsDegradedKey] as? Bool ?? false
-                    let inCloud = info?[PHImageResultIsInCloudKey] as? Bool ?? false
                     let cancelled = info?[PHImageCancelledKey] as? Bool ?? false
                     DispatchQueue.main.async {
                         if let img {
                             self.image = img
                             self.downloadingFromCloud = false
                             self.downloadFailed = false
-                        } else if inCloud && !network {
-                            // Nothing usable on the device. The user is looking at this photo, so fetch it.
+                        } else if !network && !cancelled {
+                            // Nothing usable on the device. Photos doesn't always flag this as "in iCloud"
+                            // (`inCloud` is only informational here), so any empty answer means fetch it.
+                            // The user is looking at this photo.
                             self.downloadingFromCloud = true
                             self.downloadAllowed = true
                         } else if network && !cancelled {
