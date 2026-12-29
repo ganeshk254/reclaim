@@ -5,7 +5,8 @@ struct AssetThumbnail: View {
     enum Source {
         /// Small images for grids and strips. Falls back to iCloud when needed.
         case thumbnail
-        /// Full-screen photo. Shows what's on the device and only downloads once `allowsDownload` is set.
+        /// Full-screen photo. Tries what's on the device first, and downloads from iCloud when there's nothing local
+        /// (or earlier, once `allowsDownload` is set, for more detail).
         case preview
     }
 
@@ -19,7 +20,9 @@ struct AssetThumbnail: View {
     @Environment(\.displayScale) private var displayScale
     @State private var image: PlatformImage?
     @State private var downloadAllowed = false
-    @State private var unavailableInCloud = false
+    @State private var downloadingFromCloud = false
+    @State private var downloadFailed = false
+    @State private var attempt = 0
 
     private var mayDownload: Bool { source == .thumbnail || downloadAllowed }
 
@@ -32,18 +35,29 @@ struct AssetThumbnail: View {
                     Image(platformImage: image)
                         .resizable()
                         .aspectRatio(contentMode: contentMode)
-                } else if unavailableInCloud {
-                    Image(systemName: "icloud.and.arrow.down")
-                        .font(.title2)
-                        .foregroundStyle(.secondary)
-                        .accessibilityLabel("Only in iCloud. Pinch to download.")
+                } else if downloadFailed {
+                    Button {
+                        downloadFailed = false
+                        attempt += 1
+                    } label: {
+                        Image(systemName: "icloud.and.arrow.down")
+                            .font(.title2)
+                            .foregroundStyle(.secondary)
+                            .padding(24)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Couldn't download from iCloud. Tap to try again.")
+                } else if downloadingFromCloud {
+                    ProgressView()
+                        .accessibilityLabel("Downloading from iCloud")
                 }
             }
             .clipped()
             .onChange(of: allowsDownload) { _, wanted in
                 if wanted { downloadAllowed = true }
             }
-            .task(id: "\(asset.localIdentifier)|\(mayDownload)") {
+            .task(id: "\(asset.localIdentifier)|\(mayDownload)|\(attempt)") {
                 #if DEBUG
                 if let sample = asset as? SampleAsset {
                     image = sample.image
@@ -74,12 +88,19 @@ struct AssetThumbnail: View {
                 ) { img, info in
                     let degraded = info?[PHImageResultIsDegradedKey] as? Bool ?? false
                     let inCloud = info?[PHImageResultIsInCloudKey] as? Bool ?? false
+                    let cancelled = info?[PHImageCancelledKey] as? Bool ?? false
                     DispatchQueue.main.async {
                         if let img {
                             self.image = img
-                            self.unavailableInCloud = false
+                            self.downloadingFromCloud = false
+                            self.downloadFailed = false
                         } else if inCloud && !network {
-                            self.unavailableInCloud = true
+                            // Nothing usable on the device. The user is looking at this photo, so fetch it.
+                            self.downloadingFromCloud = true
+                            self.downloadAllowed = true
+                        } else if network && !cancelled {
+                            self.downloadingFromCloud = false
+                            self.downloadFailed = true
                         }
                     }
                     if !degraded { request.finish() }
