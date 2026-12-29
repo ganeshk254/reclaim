@@ -12,3 +12,4 @@ iOS/Config/Local.xcconfig
 *.mobileprovision
 dist/
 docs/video/
+video/footage/

@@ -1,7 +1,7 @@
-"""Synthesizes the launch-video soundtrack (120 BPM, 20 s) as a 44.1 kHz mono WAV. No dependencies."""
+"""Synthesizes the launch-video soundtrack (120 BPM, 19 s) as a 44.1 kHz mono WAV. No dependencies."""
 import math, random, struct, sys, wave
 
-SR, DUR, BEAT = 44100, 20.0, 0.5
+SR, DUR, BEAT = 44100, 19.0, 0.5
 N = int(SR * DUR)
 buf = [0.0] * N
 random.seed(7)
@@ -54,18 +54,18 @@ def hit(dur=1.4):
     return out
 
 K, Hh, C = kick(), hat(), clap()
-scene_starts = [0, 2.5, 5, 7.5, 10, 12.5, 16.5]
-add(0, riser(2.5), 0.35)
+scene_starts = [0, 2, 4.5, 9, 11, 13, 16]
+add(0, riser(2.0), 0.35)
 for b in range(int(DUR / BEAT)):
     t = b * BEAT
-    if t < 19.5: add(t, K, 0.9)
-    if t >= 2.5: add(t + BEAT / 2, Hh, 0.25)
-    if t >= 5 and b % 2 == 1: add(t, C, 0.45)
-    if t >= 7.5 and t < 19: add(t, bass([55, 55, 65.4, 49][b % 4], 0.45), 0.5)
-    if t >= 12.5 and t < 16.5: add(t + BEAT / 2, Hh, 0.25)       # busier pitch section
+    if t < 18.5: add(t, K, 0.9)
+    if t >= 2: add(t + BEAT / 2, Hh, 0.25)
+    if t >= 2 and b % 2 == 1: add(t, C, 0.45)
+    if t >= 4.5 and t < 18: add(t, bass([55, 55, 65.4, 49][b % 4], 0.45), 0.5)
+    if t >= 13: add(t + BEAT / 4, Hh, 0.18)       # busier payoff + CTA
 for s in scene_starts[1:]:
     add(s, hit(), 0.55)
-add(19.0, hit(1.0), 0.5)
+add(13.0, hit(1.6), 0.7)
 
 peak = max(abs(x) for x in buf) or 1
 fade = int(0.3 * SR)
