@@ -123,17 +123,25 @@ final class SampleAsset: PHAsset, @unchecked Sendable {
 
         enum Eyes { case open, closed, away }
         enum Mouth { case smile, laugh, flat }
-        struct Person { var x: CGFloat; var skin: UInt32; var hair: UInt32; var shirt: UInt32; var eyes: Eyes; var mouth: Mouth; var tilt: CGFloat }
+        enum Hand { case down, up, mouth }
+        struct Person { var x: CGFloat; var skin: UInt32; var hair: UInt32; var shirt: UInt32; var eyes: Eyes; var mouth: Mouth; var tilt: CGFloat; var left = Hand.down; var right = Hand.down }
         var people = [
             Person(x: 215, skin: 0xF1C7A5, hair: 0x3B2A24, shirt: 0xCF3626, eyes: .open, mouth: .smile, tilt: 0),
             Person(x: 400, skin: 0xC98E69, hair: 0x1F1715, shirt: 0x3E6FA8, eyes: .open, mouth: .smile, tilt: 0),
             Person(x: 585, skin: 0xE8B48F, hair: 0xB5793D, shirt: 0xE8B84A, eyes: .open, mouth: .smile, tilt: 0),
         ]
         switch shot {
-        case 0: people[1].eyes = .closed                                   // a blink
-        case 2: people[0].eyes = .away; people[2].mouth = .laugh           // looking off, someone cracks up
-        case 3: people[2].eyes = .closed; people[2].mouth = .laugh; people[1].mouth = .flat
-        default: break                                                       // the keeper
+        case 0:                                                              // a blink, arms going up
+            people[1].eyes = .closed
+            people[0].right = .up; people[2].left = .up
+        case 2:                                                              // looking off, someone cracks up
+            people[0].eyes = .away; people[2].mouth = .laugh
+            people[0].left = .up; people[2].right = .mouth
+        case 3:
+            people[2].eyes = .closed; people[2].mouth = .laugh; people[1].mouth = .flat
+            people[2].left = .mouth; people[0].right = .up
+        default:                                                             // the keeper: everyone cheering
+            for i in people.indices { people[i].left = .up; people[i].right = .up }
         }
         // A little movement between takes, so they're near-duplicates and not clones.
         let sway: [[CGFloat]] = [[-6, 4, 8], [0, 0, 0], [8, -5, -3], [3, 6, -9]]
@@ -193,6 +201,31 @@ final class SampleAsset: PHAsset, @unchecked Sendable {
                 context.move(to: CGPoint(x: x - 12, y: headY - 28))
                 context.addLine(to: CGPoint(x: x + 12, y: headY - 28))
                 context.strokePath()
+            }
+
+            // Hands: arms thrown up in a cheer, or a hand over the mouth when someone's cracking up.
+            for (side, pose) in [(CGFloat(-1), person.left), (CGFloat(1), person.right)] where pose != .down {
+                let shoulder = CGPoint(x: x + side * 82, y: headY - 78)
+                let hand = pose == .up ? CGPoint(x: x + side * 128, y: headY + 92)
+                                       : CGPoint(x: x + side * 26, y: headY - 30)
+                context.setStrokeColor(rgb(person.shirt))
+                context.setLineWidth(34)
+                context.setLineCap(.round)
+                context.move(to: shoulder)
+                context.addLine(to: pose == .up ? CGPoint(x: hand.x, y: hand.y - 30) : hand)
+                context.strokePath()
+                context.setFillColor(rgb(person.skin))
+                context.fillEllipse(in: CGRect(x: hand.x - 22, y: hand.y - 22, width: 44, height: 44))
+                if pose == .up {
+                    for f in -2...2 {                                   // fingers fanned out
+                        let angle = CGFloat(f) * 0.32
+                        context.saveGState()
+                        context.translateBy(x: hand.x, y: hand.y + 12)
+                        context.rotate(by: -angle)
+                        context.fillEllipse(in: CGRect(x: -6, y: 6, width: 12, height: 32))
+                        context.restoreGState()
+                    }
+                }
             }
         }
     }
