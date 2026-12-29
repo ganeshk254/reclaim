@@ -40,23 +40,27 @@ for f in "$FRAMES"/f*.png; do
 done
 echo "kept ${#KEEP[@]} frames"
 
-# Split into the list phase and the review phase: a review screen is mostly a saturated photo.
-IS_REVIEW=()
+# Classify frames: a review screen is mostly a saturated photo, the list is mostly paper.
+SAT=()
 for f in "${KEEP[@]}"; do
-  sat="$(magick "$f" -crop 800x200+200+700 +repage -scale 1x1 -colorspace HSB -format '%[fx:int(100*g)]' info:)"
-  IS_REVIEW+=("$sat")
+  SAT+=("$(magick "$f" -crop 800x200+200+700 +repage -scale 1x1 -colorspace HSB -format '%[fx:int(100*g)]' info:)")
 done
-LIST_N=0; for sat in "${IS_REVIEW[@]}"; do (( sat > 12 )) && break; LIST_N=$((LIST_N+1)); done
-TOTAL=${#KEEP[@]}; REVIEW_N=$((TOTAL-LIST_N))
+FIRST_R=-1; LAST_R=-1
+for i in "${!SAT[@]}"; do
+  if (( SAT[i] > 12 )); then (( FIRST_R < 0 )) && FIRST_R=$i; LAST_R=$i; fi
+done
+(( FIRST_R < 0 )) && { echo "no review frames found"; exit 1; }
+REVIEW_N=$((LAST_R-FIRST_R+1))
 
 # Captions, in a band above the phone: what it's doing, in plain words.
-caption() { # index -> text
+caption() { # frame index -> text
   local i=$1
-  if (( i < LIST_N )); then
-    (( i < LIST_N*45/100 )) && echo "Scans your library for near-duplicates" || echo "400 groups found. 5.6 GB to reclaim."
+  if (( i < FIRST_R )); then
+    (( i < FIRST_R*45/100 )) && echo "Scans your library for near-duplicates" || echo "400 groups found. 5.6 GB to reclaim."
+  elif (( i <= LAST_R )); then
+    (( i-FIRST_R < REVIEW_N*70/100 )) && echo "Same moment, four shots. One blinked." || echo "Keep the best one. Remove the rest."
   else
-    local j=$((i-LIST_N))
-    (( j < REVIEW_N*55/100 )) && echo "Swipe through the near-identical shots" || echo "Keep the best one. Remove the rest."
+    echo "Nothing is deleted until you confirm."
   fi
 }
 CAP="$WORK/cap"; mkdir -p "$CAP"

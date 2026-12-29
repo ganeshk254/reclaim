@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/demo.gif" alt="Reclaim finds 400 groups of near-duplicate photos worth 5.6 GB, then walks through keeping the best shot of each" width="300">
+  <img src="docs/images/demo.gif" alt="Reclaim finds 400 groups of near-duplicate photos worth 5.6 GB, then picks the best shot from a burst of four" width="300">
 </p>
 
 Reclaim groups your bursts and near-identical shots, shows how much space you'd get back, and lets you keep the best one. Nothing is deleted until you confirm, and removed photos go to *Recently Deleted*.

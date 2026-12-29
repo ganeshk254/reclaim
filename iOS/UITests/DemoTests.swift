@@ -14,33 +14,24 @@ final class DemoTests: XCTestCase {
 
         let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS 'photos'"))
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 20))
-        pause(1.8)
-        // Glance down the list like a person would, then come back up.
-        app.swipeUp(velocity: .slow)
-        pause(0.5)
-        app.swipeDown(velocity: .slow)
-        pause(0.6)
-
-        let burst = app.buttons.matching(NSPredicate(format: "label CONTAINS '5 photos'")).firstMatch
-        (burst.exists ? burst : rows.firstMatch).tap()
+        pause(2.2)
+        // The friends' burst: four takes of one moment.
+        rows.firstMatch.tap()
 
         let mark = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Mark '")).firstMatch
         XCTAssertTrue(mark.waitForExistence(timeout: 10))
-        pause(1.2)
-        // Flick through the near-identical shots, then change which one stays.
         let photo = app.buttons["photo"].firstMatch
-        for _ in 0..<2 { photo.swipeLeft(velocity: .default); pause(0.7) }
-        if photo.exists { photo.tap(); pause(1) }
-        for _ in 0..<2 { photo.swipeRight(velocity: .default); pause(0.6) }
-        if photo.exists { photo.tap(); pause(0.9) }
-
-        for _ in 0..<3 {
-            guard mark.waitForExistence(timeout: 3) else { break }
-            mark.tap()
-            pause(1.4)
-            if photo.exists { photo.swipeLeft(velocity: .default); pause(0.5) }
-        }
-        pause(2)
+        pause(1.4)
+        // Look back at the blink, then at the take where someone's looking away, then settle on the keeper.
+        photo.swipeRight(velocity: .default); pause(1.3)
+        photo.swipeLeft(velocity: .default); pause(0.5)
+        photo.swipeLeft(velocity: .default); pause(1.3)
+        photo.swipeRight(velocity: .default); pause(1.5)
+        mark.tap()
+        pause(0.15)
+        // Marking jumps to the next group; head back to the list to show it's queued, not deleted.
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        pause(2.2)
         #endif
     }
 
