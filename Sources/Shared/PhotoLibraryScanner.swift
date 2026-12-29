@@ -49,7 +49,7 @@ final class PhotoLibraryScanner: ObservableObject {
     init() {
         guard let state = SampleLibrary.state else { return }
         authState = state == "denied" ? .denied : state == "welcome" ? .notDetermined : .authorized
-        photosScanned = 12_480
+        photosScanned = 38_214
         isScanning = state == "scanning"
         scanProgress = 0.42
         hasScanned = ["results", "clean", "done", "ignored", "allignored", "marked", "allmarked"].contains(state)
@@ -61,7 +61,7 @@ final class PhotoLibraryScanner: ObservableObject {
         } else if state == "allignored" {
             groups.forEach { ignore($0, for: .month) }
         }
-        groupsFound = state == "done" ? 7 : groups.count
+        groupsFound = state == "done" ? SampleLibrary.sampleGroupCount : groups.count
     }
     #endif
 

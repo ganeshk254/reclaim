@@ -8,14 +8,20 @@ enum SampleLibrary {
     static let state = ProcessInfo.processInfo.environment["RECLAIM_SAMPLE"]
     static var isEnabled: Bool { state != nil }
 
+    /// Tuned so the 'likely extras' total lands near 5.6 GB.
+    static let sampleGroupCount = 400
+
     static func makeGroups() -> [SimilarGroup] {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
-        let specs: [(daysAgo: Int, hour: Double, count: Int, reason: String)] = [
-            (41, 9.2, 4, "Burst"), (41, 9.6, 3, "Similar sequence"), (41, 17.8, 7, "Burst"),
-            (12, 11.1, 2, "Similar sequence"), (12, 14.4, 5, "Similar sequence"),
-            (1, 16.3, 3, "Burst"), (0, 8.5, 6, "Similar sequence"),
-        ]
+        // A big, believable library: a few years of burst-happy shooting, so the totals read like real life.
+        let reasons = ["Burst", "Similar sequence", "Similar sequence"]
+        let specs: [(daysAgo: Int, hour: Double, count: Int, reason: String)] = (0..<sampleGroupCount).map { index in
+            (daysAgo: index == 0 ? 0 : 1 + index * 3 % 700 / 2,
+             hour: 7.5 + Double(index * 37 % 130) / 10,
+             count: 2 + index * 7 % 5,
+             reason: reasons[index % 3])
+        }
         return specs.enumerated().map { index, spec in
             let start = calendar.date(byAdding: .day, value: -spec.daysAgo, to: today)!
                 .addingTimeInterval(spec.hour * 3600)
@@ -47,7 +53,7 @@ final class SampleAsset: PHAsset, @unchecked Sendable {
     override var representsBurst: Bool { false }
     override var burstIdentifier: String? { nil }
 
-    var byteCount: Int64 { Int64(2_400_000 + scene * 310_000 + shot * 170_000) }
+    var byteCount: Int64 { Int64(3_010_000 + (scene * 7 % 9) * 330_000 + shot * 170_000) }
 
     var image: PlatformImage {
         let width = 800, height = 600
