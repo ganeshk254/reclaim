@@ -11,3 +11,4 @@ iOS/Config/Local.xcconfig
 *.p12
 *.mobileprovision
 dist/
+docs/video/
